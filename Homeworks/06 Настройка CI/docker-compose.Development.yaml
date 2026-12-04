@@ -1,15 +1,20 @@
 services:
   promocode-factory-api:
+    # Собираем образ локально из Dockerfile в папке src.
     build: src/
-    container_name: 'promocode-factory-api'
+    container_name: promocode-factory-api
     restart: always
     ports:
+      # Открываем API на локальном порту 8091.
       - "8091:8080"
     volumes:
+      # Храним SQLite-базу в volume для локальной разработки.
       - db:/app/db
     environment:
-      - "ConnectionStrings:PromocodeFactoryDb=Filename=/app/db/PromoCodeFactoryDb.sqlite"
-      - "ASPNETCORE_ENVIRONMENT=Development"
-      
+      # Используем настройки окружения Development.
+      ASPNETCORE_ENVIRONMENT: Development
+      # Передаем строку подключения к SQLite внутри контейнера.
+      ConnectionStrings__PromocodeFactoryDb: Filename=/app/db/PromoCodeFactoryDb.sqlite
+
 volumes:
   db:
