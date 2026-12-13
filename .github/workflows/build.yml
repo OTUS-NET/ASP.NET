@@ -1,0 +1,45 @@
+name: Build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+# ВОТ ЗДЕСЬ указываем рабочую директорию для всех шагов (run)
+defaults:
+  run:
+    working-directory: "Homeworks/05 Упаковка в docker/src"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore PromoCodeFactory.WebHost/PromoCodeFactory.WebHost.csproj
+
+      - name: Build
+        run: dotnet build PromoCodeFactory.WebHost/PromoCodeFactory.WebHost.csproj -c Release --no-restore
+
+      - name: Test
+        run: dotnet test -c Release --no-build
+
+      - name: Publish
+        run: dotnet publish PromoCodeFactory.WebHost/PromoCodeFactory.WebHost.csproj -c Release -o ./publish /p:UseAppHost=false
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: webapi
+          # ВАЖНО: для uses (upload-artifact) working-directory не работает, 
+          # поэтому путь до папки publish нужно писать полностью от корня
+          path: "Homeworks/05 Упаковка в docker/src/publish"
