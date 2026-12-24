@@ -6,7 +6,7 @@ var builder = WebApplication.CreateBuilder();
 
 builder.Services
     .AddEfDataAccess()
-    .AddIntegration();
+    .AddIntegration(builder.Configuration);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddRouting(options =>
