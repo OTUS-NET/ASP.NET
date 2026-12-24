@@ -102,7 +102,7 @@ public class PromoCodesController(
         activeLimit.IssuedCount += 1;
         await partnersRepository.Update(partner, ct);
 
-        // TODO: IGivingToCustomerGateway
+        await givingToCustomerGateway.CreatePromoCode(promoCode, ct);
 
         return CreatedAtAction(
             nameof(GetById),

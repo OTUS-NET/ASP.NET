@@ -50,7 +50,12 @@ public class PartnersController(
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PartnerResponse>> Create([FromBody] PartnerCreateRequest request, CancellationToken ct)
     {
-        // TODO: IAdministrationGateway
+        if (!await administrationGateway.IsPartnerManager(request.ManagerId, ct))
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Invalid manager",
+                Detail = $"Employee with Id {request.ManagerId} is not a partner manager."
+            });
 
         var partner = new Partner
         {
@@ -84,7 +89,12 @@ public class PartnersController(
         if (partner is null)
             return NotFound();
 
-        // TODO: IAdministrationGateway
+        if (!await administrationGateway.IsPartnerManager(request.ManagerId, ct))
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Invalid manager",
+                Detail = $"Employee with Id {request.ManagerId} is not a partner manager."
+            });
 
         partner.Name = request.Name;
         partner.IsActive = request.IsActive;
