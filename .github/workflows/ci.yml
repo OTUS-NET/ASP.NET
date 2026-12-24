@@ -1,0 +1,71 @@
+name: Build and publish microservice images
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Homeworks/10 Разделение монолита на микросервисы/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    paths:
+      - 'Homeworks/10 Разделение монолита на микросервисы/**'
+      - '.github/workflows/ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: pcf-administration-api
+            dockerfile: Pcf.Administration/Dockerfile
+          - image: pcf-givingtocustomer-api
+            dockerfile: Pcf.GivingToCustomer/Dockerfile
+          - image: pcf-receivingfrompartner-api
+            dockerfile: Pcf.ReceivingFromPartner/Dockerfile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Normalize image namespace
+        id: namespace
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: echo "repository=$(printf '%s' "$REPOSITORY" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image metadata
+        id: metadata
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ steps.namespace.outputs.repository }}/${{ matrix.image }}
+          tags: |
+            type=ref,event=branch
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and publish image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Homeworks/10 Разделение монолита на микросервисы/src
+          file: ./Homeworks/10 Разделение монолита на микросервисы/src/${{ matrix.dockerfile }}
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.metadata.outputs.tags }}
+          labels: ${{ steps.metadata.outputs.labels }}
