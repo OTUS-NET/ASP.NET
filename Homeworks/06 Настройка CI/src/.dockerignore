@@ -1,6 +1,7 @@
 **/*.sqlite
 **/bin
 **/obj
+**/TestResults
 
 **/.classpath
 **/.dockerignore
