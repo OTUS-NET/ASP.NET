@@ -1,0 +1,37 @@
+# Проверяет работу образа, опубликованного в GitHub Container Registry
+# воркфлоу .github/workflows/ci.yml.
+#
+# Образ скачивается из ghcr, локальная сборка не выполняется.
+# Публичная ветка main: перед запуском выполнить
+#   docker login ghcr.io -u <ваш-github-логин>
+# если образ приватный (по умолчанию образы ghcr приватные).
+#
+# Запуск:            docker compose up -d
+# Проверка:          docker compose ps
+#                    curl http://localhost:8091/api/v1/preferences
+#                    curl http://localhost:8091/swagger/index.html
+#                    curl http://localhost:8091/openapi/v1.json
+# Остановка:         docker compose down
+#
+# healthcheck намеренно не задан: базовый образ mcr.microsoft.com/dotnet/aspnet:10.0
+# собран на ubuntu:noble и не содержит ни wget, ни curl, поэтому проверку
+# доступности проще выполнить с хоста командами выше.
+#
+# Можно переопределить образ без правки файла:
+#   $env:IMAGE_TAG="sha-<commit>"; docker compose up -d
+services:
+  promocode-factory-api:
+    image: ${IMAGE_NAME:-ghcr.io/dautrezyapov-prog/promocode-factory-api-ci}:${IMAGE_TAG:-latest}
+    container_name: promocode-factory-api
+    pull_policy: always
+    restart: unless-stopped
+    ports:
+      - "8091:8080"
+    volumes:
+      - db:/app/db
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__PromocodeFactoryDb: "Filename=/app/db/PromoCodeFactoryDb.sqlite"
+
+volumes:
+  db:
